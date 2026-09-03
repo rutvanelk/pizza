@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Impasto — The Dough</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+  :root{
+    --flour: #F1E6D3;
+    --flour-deep: #E6D5AE;
+    --char: #221D17;
+    --char-soft: #2C2519;
+    --crust: #C9873D;
+    --crust-bright: #E0A254;
+    --tomato: #9C3B2E;
+    --basil: #57633F;
+    --ink: #2B241E;
+    --ink-soft: #55493A;
+    --paper: #F3E9D4;
+    --paper-soft: #C8BBA2;
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background: var(--flour);
+    color: var(--ink);
+    font-family: 'Work Sans', sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  h1, h2, h3{
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+
+  .mono{ font-family: 'IBM Plex Mono', monospace; }
+
+  .wrap{
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  header.site{ padding: 28px 24px 0; }
+
+  header.site .wrap{
+    display:flex;
+    align-items:baseline;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--ink-soft);
+    padding-bottom: 18px;
+  }
+
+  .mark{ font-family: 'Fraunces', serif; font-weight: 700; font-size: 21px; }
+  .mark span{ color: var(--tomato); }
+  .chapter{ font-family: 'Work Sans', sans-serif; font-size: 14px; color: var(--ink-soft); }
+
+  .hero{ padding: 64px 0 44px; }
+
+  .hero h1{
+    font-size: clamp(2.4rem, 6vw, 3.6rem);
+    line-height: 1.05;
+    max-width: 11ch;
+  }
+
+  .hero p.lede{
+    margin-top: 22px;
+    max-width: 46ch;
+    font-size: 1.08rem;
+    color: var(--ink-soft);
+  }
+
+  .stats{
+    display:flex;
+    gap: 48px;
+    margin-top: 44px;
+    padding-top: 28px;
+    border-top: 1px solid var(--paper-soft);
+    flex-wrap: wrap;
+  }
+
+  .stat b{
+    display:block;
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 3.1rem;
+    line-height: 1;
+    color: var(--crust);
+  }
+
+  .stat small{ display:block; margin-top: 6px; font-size: 0.92rem; color: var(--ink-soft); }
+
+  .calc{ padding: 0 0 8px; }
+  .calc-head{ display:flex; align-items:baseline; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .calc-head h2{ font-size: 1.5rem; }
+  .calc-head p{ color: var(--ink-soft); font-size: 0.92rem; max-width: 40ch; }
+
+  .calc-panel{
+    margin-top: 26px;
+    background: var(--flour-deep);
+    border-radius: 4px;
+    padding: 26px 24px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 32px;
+  }
+
+  .field label{ display:block; font-size: 0.85rem; color: var(--ink-soft); margin-bottom: 10px; }
+  .field-row{ display:flex; align-items:center; gap: 12px; }
+
+  input[type="range"]{ flex: 1; accent-color: var(--crust); height: 4px; }
+
+  .field-value{ font-family: 'IBM Plex Mono', monospace; font-size: 0.98rem; min-width: 4.2em; text-align: right; }
+
+  .stepper{ display:flex; align-items:center; gap: 10px; }
+
+  .stepper button{
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--ink-soft);
+    background: transparent;
+    color: var(--ink);
+    font-family: 'Work Sans', sans-serif;
+    font-size: 1.1rem;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .stepper button:hover{ background: rgba(43,36,30,0.08); }
+
+  .stepper .count{ font-family: 'IBM Plex Mono', monospace; font-size: 1.15rem; min-width: 2ch; text-align: center; }
+
+  input[type="time"]{
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.98rem;
+    background: transparent;
+    border: 1px solid var(--ink-soft);
+    border-radius: 3px;
+    padding: 6px 10px;
+    color: var(--ink);
+  }
+
+  .toggle{ display:flex; gap: 8px; }
+
+  .toggle button{
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 3px;
+    border: 1px solid var(--ink-soft);
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: 'Work Sans', sans-serif;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+
+  .toggle button.active{ background: var(--ink); color: var(--flour-deep); border-color: var(--ink); }
+
+  .calc-note{ margin-top: 16px; font-size: 0.85rem; color: var(--ink-soft); max-width: 56ch; }
+
+  .ingredients{ padding: 44px 0 60px; }
+  .ingredients h2{ font-size: 1.7rem; }
+  .ingredients .sub{ color: var(--ink-soft); margin-top: 8px; max-width: 52ch; }
+
+  .list{ margin-top: 28px; background: var(--flour-deep); border-radius: 4px; overflow: hidden; }
+
+  .row{
+    display:flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 16px 22px;
+    border-bottom: 1px solid rgba(43,36,30,0.12);
+    gap: 16px;
+  }
+
+  .row:last-child{ border-bottom:none; }
+  .row .name{ font-size: 1rem; }
+  .row .name small{ display:block; color: var(--ink-soft); font-size: 0.85rem; margin-top: 2px; }
+  .row .amount{ font-family: 'IBM Plex Mono', monospace; font-size: 1.05rem; white-space: nowrap; }
+
+  .yield{ margin-top: 18px; font-size: 0.92rem; color: var(--ink-soft); }
+
+  .warn{
+    margin-top: 28px;
+    display:flex;
+    gap: 14px;
+    align-items:flex-start;
+    background: rgba(156,59,46,0.08);
+    border: 1px solid rgba(156,59,46,0.25);
+    padding: 16px 18px;
+    border-radius: 4px;
+  }
+
+  .warn .dot{ width:8px; height:8px; border-radius:50%; background: var(--tomato); margin-top: 8px; flex-shrink:0; }
+  .warn p{ font-size: 0.94rem; color: var(--ink-soft); }
+  .warn strong{ color: var(--ink); }
+
+  .timeline-section{ background: var(--char); padding: 70px 0 80px; }
+  .timeline-section .wrap > .intro{ margin-bottom: 48px; }
+  .timeline-section h2{ color: var(--paper); font-size: 1.8rem; }
+  .timeline-section .intro p{ color: var(--paper-soft); margin-top: 10px; max-width: 48ch; }
+
+  .tl{ position: relative; padding-left: 28px; border-left: 1px solid rgba(243,233,212,0.2); }
+  .step{ position: relative; padding-bottom: 36px; }
+  .step:last-child{ padding-bottom: 0; }
+
+  .step::before{
+    content:'';
+    position:absolute;
+    left: -33px;
+    top: 4px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--crust-bright);
+  }
+
+  .step .time{ font-family: 'IBM Plex Mono', monospace; color: var(--crust-bright); font-size: 0.95rem; }
+  .step h3{ color: var(--paper); font-size: 1.15rem; margin-top: 6px; font-weight: 600; }
+  .step p{ color: var(--paper-soft); margin-top: 8px; max-width: 52ch; font-size: 0.96rem; }
+
+  .tips{ padding: 60px 0 80px; }
+  .tips h2{ font-size: 1.5rem; }
+  .tip-grid{ margin-top: 28px; display: grid; gap: 26px; }
+  .tip{ padding-left: 18px; border-left: 2px solid var(--basil); }
+  .tip h3{ font-size: 1.02rem; font-weight: 600; }
+  .tip p{ color: var(--ink-soft); margin-top: 6px; font-size: 0.95rem; max-width: 54ch; }
+
+  footer{ padding: 30px 0 50px; border-top: 1px solid var(--paper-soft); }
+  footer .wrap{ display:flex; justify-content: space-between; font-size: 0.85rem; color: var(--ink-soft); }
+
+  @media (max-width: 560px){
+    .stats{ gap: 30px; }
+    .stat b{ font-size: 2.4rem; }
+    .row{ flex-direction: column; align-items: flex-start; gap: 2px; }
+    .row .amount{ font-size: 0.98rem; }
+    .calc-panel{ grid-template-columns: 1fr; }
+  }
+
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <div class="mark">Impasto<span>.</span></div>
+    <div class="chapter">Chapter one — the dough</div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <h1>Everything about this pizza starts the night before.</h1>
+    <p class="lede">
+      A good Neapolitan dough is mostly patience — and a cool, steady room.
+      Dial in your own pizza count, temperature, and timing below.
+    </p>
+
+    <div class="stats">
+      <div class="stat"><b>62<span style="font-size:1.6rem;">%</span></b><small>hydration</small></div>
+      <div class="stat"><b>3<span style="font-size:1.6rem;">%</span></b><small>salt</small></div>
+      <div class="stat"><b>18°</b><small>base fermentation temp</small></div>
+    </div>
+  </div>
+</section>
+
+<section class="calc">
+  <div class="wrap">
+    <div class="calc-head">
+      <h2>Build your batch</h2>
+      <p>Change the pizza count, room temperature, or rise time — the recipe and schedule below update to match.</p>
+    </div>
+
+    <div class="calc-panel">
+      <div class="field">
+        <label for="balls">Pizzas</label>
+        <div class="field-row stepper">
+          <button type="button" id="ballsDown">–</button>
+          <span class="count" id="ballsCount">6</span>
+          <button type="button" id="ballsUp">+</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="start">Mixing start</label>
+        <div class="field-row">
+          <input type="time" id="start" value="21:00">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="temp">Fermentation temperature</label>
+        <div class="field-row">
+          <input type="range" id="temp" min="16" max="30" step="0.5" value="18">
+          <span class="field-value" id="tempVal">18.0°C</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="hours">Total rise time</label>
+        <div class="field-row">
+          <input type="range" id="hours" min="20" max="28" step="0.5" value="24">
+          <span class="field-value" id="hoursVal">24 h</span>
+        </div>
+      </div>
+
+      <div class="field" style="grid-column: 1 / -1;">
+        <label>Yeast type</label>
+        <div class="toggle">
+          <button type="button" id="yeastInstant" class="active">Instant yeast</button>
+          <button type="button" id="yeastFresh">Fresh compressed</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="calc-note">
+      Flour, water, and salt scale directly off your base ratios (62% / 3%). Yeast is calculated from the base recipe — 0.04% at a constant 18°C over 24 hours — then scaled for a different temperature or rise time using a standard fermentation rule of thumb: activity roughly doubles every 8°C. It's an interpolation, not a value pulled from a lab table, so treat results near the edges of the sliders as a starting point to fine-tune by feel.
+    </p>
+  </div>
+</section>
+
+<section class="ingredients">
+  <div class="wrap">
+    <h2 id="ingHeading">For six pizzas</h2>
+    <p class="sub" id="ingSub">270 g dough balls, one per pizza. Scale the batch up or down — the ratios stay the same.</p>
+
+    <div class="list">
+      <div class="row">
+        <div class="name">Flour<small>Caputo Cuoco/Chef or similar, W310+ Tipo 00</small></div>
+        <div class="amount" id="amtFlour">982 g</div>
+      </div>
+      <div class="row">
+        <div class="name">Water<small>62% hydration</small></div>
+        <div class="amount" id="amtWater">609 g</div>
+      </div>
+      <div class="row">
+        <div class="name">Salt<small>3%</small></div>
+        <div class="amount" id="amtSalt">29.5 g</div>
+      </div>
+      <div class="row">
+        <div class="name" id="yeastLabel">Instant yeast<small id="yeastNote">0.04% — dissolve into the water before adding flour</small></div>
+        <div class="amount" id="amtYeast">0.4 g</div>
+      </div>
+    </div>
+
+    <p class="yield" id="yieldNote">Yields six balls of 270 g each.</p>
+
+    <div class="warn">
+      <div class="dot"></div>
+      <p><strong>Use a bowl with room to spare.</strong> <span id="warnFlour">This is nearly a kilo of flour</span> — the bulk ball needs space to roughly double in size without hitting a lid.</p>
+    </div>
+  </div>
+</section>
+
+<section class="timeline-section">
+  <div class="wrap">
+    <div class="intro">
+      <h2>Your schedule</h2>
+      <p>A short rest to build strength, a long bulk fermentation, then dividing and a longer final proof — all held at one constant temperature.</p>
+    </div>
+
+    <div class="tl">
+      <div class="step">
+        <div class="time" id="t1">21:00</div>
+        <h3>Mix and knead</h3>
+        <p>Dissolve the yeast in the water, add the flour gradually, then the salt toward the end. Knead until the dough's core temperature hits 23–24°C, then stop immediately.</p>
+      </div>
+      <div class="step">
+        <div class="time" id="t2">21:00</div>
+        <h3>Rest, then fold</h3>
+        <p>Cover and leave for 10 minutes, then give the dough a gentle stretch and fold to build strength.</p>
+      </div>
+      <div class="step">
+        <div class="time" id="t3">21:10</div>
+        <h3>Bulk fermentation</h3>
+        <p>Shape into a single smooth mass. Place it in a lightly oiled, airtight container at a constant <span id="tempWordBulk">18°C</span> for <span id="bulkHoursWord">10 hours</span>.</p>
+      </div>
+      <div class="step">
+        <div class="time" id="t4">07:10 (+1d)</div>
+        <h3>Portion and ball</h3>
+        <p>Turn the bulk dough onto an unfloured surface. Cut and weigh it into <span id="stepBalls">six</span> equal pieces of <span id="stepWeight">270 g</span>. Roll each into a tight, seamless ball.</p>
+      </div>
+      <div class="step">
+        <div class="time" id="t5">07:10 (+1d)</div>
+        <h3>Final proof</h3>
+        <p>Place the balls in a dough tray with plenty of space to expand. Cover and hold at a constant <span id="tempWordProof">18°C</span> for the remaining <span id="proofHoursWord">14 hours</span>.</p>
+      </div>
+      <div class="step">
+        <div class="time" id="t6">21:10 (+1d)</div>
+        <h3>Bake</h3>
+        <p>Stretch each ball out, top it, and get it into the oven.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tips">
+  <div class="wrap">
+    <h2>Worth knowing</h2>
+    <div class="tip-grid">
+      <div class="tip">
+        <h3>Holding a constant temperature</h3>
+        <p>18°C is cooler than most kitchens run. A wine fridge, a proofing box, or a consistently cool room gets you there — ambient room temperature alone will usually run warmer and finish faster than this schedule predicts.</p>
+      </div>
+      <div class="tip">
+        <h3>Reading the 23–24°C mark</h3>
+        <p>An instant-read thermometer in the center of the dough is the easiest way to check. Dissolving the yeast in cool water first helps keep the mix from overshooting while you knead.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Impasto</span>
+    <span>Next: shaping and the oven</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const BALL_WEIGHT = 270;
+  const REF_HOURS = 24;
+  const REF_TEMP = 18;
+  const REF_YEAST_PCT = (0.4 / 982) * 100; // 0.04% baker's percentage, from the base recipe
+  const FRESH_MULTIPLIER = 1 / 0.4; // base recipe: 0.4g instant ≈ 1g fresh
+
+  const REST_MIN_FIXED = 10;
+  const BULK_FRACTION = 10 / 24;
+
+  let balls = 6;
+  let yeastType = 'instant';
+
+  const ballsCount = document.getElementById('ballsCount');
+  const tempInput = document.getElementById('temp');
+  const tempVal = document.getElementById('tempVal');
+  const hoursInput = document.getElementById('hours');
+  const hoursVal = document.getElementById('hoursVal');
+  const startInput = document.getElementById('start');
+  const yeastInstantBtn = document.getElementById('yeastInstant');
+  const yeastFreshBtn = document.getElementById('yeastFresh');
+
+  document.getElementById('ballsUp').addEventListener('click', function(){
+    balls = Math.min(12, balls + 1); ballsCount.textContent = balls; render();
+  });
+  document.getElementById('ballsDown').addEventListener('click', function(){
+    balls = Math.max(1, balls - 1); ballsCount.textContent = balls; render();
+  });
+  tempInput.addEventListener('input', render);
+  hoursInput.addEventListener('input', render);
+  startInput.addEventListener('input', render);
+
+  yeastInstantBtn.addEventListener('click', function(){
+    yeastType = 'instant';
+    yeastInstantBtn.classList.add('active');
+    yeastFreshBtn.classList.remove('active');
+    render();
+  });
+  yeastFreshBtn.addEventListener('click', function(){
+    yeastType = 'fresh';
+    yeastFreshBtn.classList.add('active');
+    yeastInstantBtn.classList.remove('active');
+    render();
+  });
+
+  function fmt(n, decimals){
+    return n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  }
+
+  function formatClock(date){
+    let h = date.getHours();
+    let m = date.getMinutes();
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12; if (h === 0) h = 12;
+    return h + ':' + String(m).padStart(2, '0') + ' ' + ampm;
+  }
+
+  function dayTag(baseDate, date){
+    const diff = Math.round((new Date(date.getFullYear(), date.getMonth(), date.getDate()) -
+                              new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate())) / 86400000);
+    return diff > 0 ? ' (+' + diff + 'd)' : '';
+  }
+
+  function fmtDuration(hoursDecimal){
+    const totalMin = Math.round(hoursDecimal * 60);
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    if (m === 0) return h + ' hours';
+    return h + 'h ' + m + 'min';
+  }
+
+  function render(){
+    const temp = parseFloat(tempInput.value);
+    const hours = parseFloat(hoursInput.value);
+    tempVal.textContent = temp.toFixed(1) + '°C';
+    hoursVal.textContent = hours + ' h';
+
+    const totalDough = balls * BALL_WEIGHT;
+    const flour = totalDough / 1.65;
+    const water = flour * 0.62;
+    const salt = flour * 0.03;
+
+    const yeastPct = REF_YEAST_PCT * (REF_HOURS / hours) * Math.exp(-0.0866 * (temp - REF_TEMP));
+    let yeast = flour * yeastPct / 100;
+    if (yeastType === 'fresh') yeast = yeast * FRESH_MULTIPLIER;
+
+    document.getElementById('amtFlour').textContent = fmt(flour, 0) + ' g';
+    document.getElementById('amtWater').textContent = fmt(water, 0) + ' g';
+    document.getElementById('amtSalt').textContent = fmt(salt, 1) + ' g';
+    document.getElementById('amtYeast').textContent = fmt(yeast, yeast < 1 ? 2 : 1) + ' g';
+
+    document.getElementById('yeastLabel').firstChild.textContent = yeastType === 'instant' ? 'Instant yeast' : 'Fresh compressed yeast';
+    document.getElementById('yeastNote').textContent = yeastType === 'instant'
+      ? yeastPct.toFixed(3) + '% — dissolve into the water before adding flour'
+      : 'fresh equivalent — dissolve into the water before adding flour';
+
+    document.getElementById('ingHeading').textContent = 'For ' + (balls === 1 ? 'one pizza' : balls + ' pizzas');
+    document.getElementById('ingSub').textContent = '270 g dough balls, one per pizza. Scale the batch up or down — the ratios stay the same.';
+    document.getElementById('yieldNote').textContent = 'Yields ' + (balls === 1 ? 'one ball' : balls + ' balls') + ' of ' + BALL_WEIGHT + ' g each.';
+    document.getElementById('warnFlour').textContent = flour >= 900 ? 'This is nearly a kilo of flour' : 'That\'s ' + fmt(flour,0) + ' g of flour';
+
+    document.getElementById('stepBalls').textContent = balls === 1 ? 'one' : balls;
+    document.getElementById('stepWeight').textContent = BALL_WEIGHT + ' g';
+
+    // schedule
+    const [sh, sm] = startInput.value.split(':').map(Number);
+    const base = new Date();
+    base.setHours(sh, sm, 0, 0);
+
+    const totalMin = hours * 60;
+    const bulkMin = Math.round(totalMin * BULK_FRACTION / 5) * 5;
+    const proofMin = totalMin - REST_MIN_FIXED - bulkMin;
+
+    document.getElementById('tempWordBulk').textContent = temp.toFixed(1) + '°C';
+    document.getElementById('tempWordProof').textContent = temp.toFixed(1) + '°C';
+    document.getElementById('bulkHoursWord').textContent = fmtDuration(bulkMin / 60);
+    document.getElementById('proofHoursWord').textContent = fmtDuration(proofMin / 60);
+
+    const offsets = [0, 0, REST_MIN_FIXED, REST_MIN_FIXED + bulkMin, REST_MIN_FIXED + bulkMin, REST_MIN_FIXED + bulkMin + proofMin];
+    const ids = ['t1','t2','t3','t4','t5','t6'];
+
+    ids.forEach(function(id, i){
+      const d = new Date(base.getTime() + offsets[i] * 60000);
+      document.getElementById(id).textContent = formatClock(d) + dayTag(base, d);
+    });
+  }
+
+  render();
+})();
+</script>
+
+</body>
+</html>

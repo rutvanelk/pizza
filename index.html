@@ -370,32 +370,32 @@
 
     <div class="tl">
       <div class="step">
-        <div class="time" id="t1">21:00</div>
+        <div class="time" id="t1">9:00 PM</div>
         <h3>Mix and knead</h3>
         <p>Dissolve the yeast in the water, add the flour gradually, then the salt toward the end. Knead until the dough's core temperature hits 23–24°C, then stop immediately.</p>
       </div>
       <div class="step">
-        <div class="time" id="t2">21:00</div>
+        <div class="time" id="t2">9:10 PM</div>
         <h3>Rest, then fold</h3>
         <p>Cover and leave for 10 minutes, then give the dough a gentle stretch and fold to build strength.</p>
       </div>
       <div class="step">
-        <div class="time" id="t3">21:10</div>
+        <div class="time" id="t3">9:20 PM</div>
         <h3>Bulk fermentation</h3>
         <p>Shape into a single smooth mass. Place it in a lightly oiled, airtight container at a constant <span id="tempWordBulk">18°C</span> for <span id="bulkHoursWord">10 hours</span>.</p>
       </div>
       <div class="step">
-        <div class="time" id="t4">07:10 (+1d)</div>
+        <div class="time" id="t4">7:20 AM (+1d)</div>
         <h3>Portion and ball</h3>
         <p>Turn the bulk dough onto an unfloured surface. Cut and weigh it into <span id="stepBalls">six</span> equal pieces of <span id="stepWeight">270 g</span>. Roll each into a tight, seamless ball.</p>
       </div>
       <div class="step">
-        <div class="time" id="t5">07:10 (+1d)</div>
+        <div class="time" id="t5">7:30 AM (+1d)</div>
         <h3>Final proof</h3>
         <p>Place the balls in a dough tray with plenty of space to expand. Cover and hold at a constant <span id="tempWordProof">18°C</span> for the remaining <span id="proofHoursWord">14 hours</span>.</p>
       </div>
       <div class="step">
-        <div class="time" id="t6">21:10 (+1d)</div>
+        <div class="time" id="t6">9:20 PM (+1d)</div>
         <h3>Bake</h3>
         <p>Stretch each ball out, top it, and get it into the oven.</p>
       </div>
@@ -434,7 +434,9 @@
   const REF_YEAST_PCT = (0.4 / 982) * 100; // 0.04% baker's percentage, from the base recipe
   const FRESH_MULTIPLIER = 1 / 0.4; // base recipe: 0.4g instant ≈ 1g fresh
 
-  const REST_MIN_FIXED = 10;
+  const MIX_MIN = 10;          // kneading until 23–24°C
+  const REST_MIN_FIXED = 10;   // bench rest before the fold
+  const BALL_MIN = 10;         // divide and shape
   const BULK_FRACTION = 10 / 24;
 
   let balls = 6;
@@ -545,7 +547,12 @@
     document.getElementById('bulkHoursWord').textContent = fmtDuration(bulkMin / 60);
     document.getElementById('proofHoursWord').textContent = fmtDuration(proofMin / 60);
 
-    const offsets = [0, 0, REST_MIN_FIXED, REST_MIN_FIXED + bulkMin, REST_MIN_FIXED + bulkMin, REST_MIN_FIXED + bulkMin + proofMin];
+    const restAt = MIX_MIN;
+    const bulkAt = MIX_MIN + REST_MIN_FIXED;
+    const portionAt = bulkAt + bulkMin;
+    const proofAt = portionAt + BALL_MIN;
+    const bakeAt = proofAt + proofMin;
+    const offsets = [0, restAt, bulkAt, portionAt, proofAt, bakeAt];
     const ids = ['t1','t2','t3','t4','t5','t6'];
 
     ids.forEach(function(id, i){
